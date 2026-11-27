@@ -78,7 +78,7 @@ Bellhaven account, 2 CHOW links, 7 duplicates, and 3 Needs Review.
   on matched accounts, which produced one new proposal that I reviewed and approved.
 - **Grove City:** I rejected the rename "Rehab and Nursing" to "Rehabilitation & Nursing" as
   cosmetic. It stays rejected and is not re-proposed, which demonstrates the decision memory.
-  [Edit this if you change your mind and approve it.]
+  [Edit this if you change your mind and approve it.
 
 ## How I used AI
 
