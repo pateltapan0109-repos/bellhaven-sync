@@ -1,0 +1,50 @@
+name: Bellhaven daily sync (propose only)
+
+on:
+  schedule:
+    - cron: "0 11 * * *"   # every day at 11:00 UTC (6am Central)
+  workflow_dispatch: {}
+
+jobs:
+  propose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - run: pip install -r requirements.txt
+
+      # Restore decision history so already-decided items are never re-proposed
+      - name: Restore decision database
+        uses: actions/cache/restore@v4
+        with:
+          path: sync.db
+          key: sync-db-${{ github.run_id }}
+          restore-keys: sync-db-
+
+      - name: Run pipeline (writes proposals only, never touches the CRM)
+        env:
+          SITE_URL: ${{ secrets.SITE_URL }}
+          API_BASE: ${{ secrets.API_BASE }}
+          API_TOKEN: ${{ secrets.API_TOKEN }}
+        run: python pipeline.py
+
+      - name: Save decision database
+        uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: sync.db
+          key: sync-db-${{ github.run_id }}
+
+      - name: Upload proposals
+        uses: actions/upload-artifact@v4
+        with:
+          name: review-queue
+          path: |
+            sync.db
+            out/accounts.json
+            out/locations.json
